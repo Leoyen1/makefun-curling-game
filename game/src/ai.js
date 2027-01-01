@@ -48,6 +48,14 @@ function candidateShots(match, team) {
       aimAt(14.6, ty - rot * 0.5, DRAW_SPEED - 0.38, rot, "Guard");
       aimAt(15.6, ty - rot * 0.55, DRAW_SPEED - 0.27, rot, "Guard");
     }
+    // Come-arounds: start wide, let the late curl hide the stone
+    // behind whatever guard is already standing in front.
+    for (const ty of [-0.95, 0.95]) {
+      aimAt(TEE_X - 0.25, ty - rot * 1.05, DRAW_SPEED + 0.04, rot,
+        "Come-around draw");
+      aimAt(TEE_X + 0.35, ty - rot * 1.15, DRAW_SPEED + 0.14, rot,
+        "Come-around draw");
+    }
   }
   // Hits on the opponent's best stone: nose hit and thin edges.
   if (oppBest && distanceToTee(oppBest) <= HOUSE_R + 0.6) {
@@ -61,6 +69,12 @@ function candidateShots(match, team) {
       // Freeze onto it.
       aimAt(oppBest.x - 0.3, oppBest.y - rot * 0.65, DRAW_SPEED + 0.02,
         rot, "Freeze");
+      // Tap-back: enough weight to move the counter, not enough
+      // to chase both stones through the house.
+      for (const edge of [-0.05, 0.05]) {
+        aimAt(oppBest.x, oppBest.y + edge - rot * 0.18,
+          DRAW_SPEED + 0.42, rot, "Tap-back");
+      }
     }
   }
   return shots;

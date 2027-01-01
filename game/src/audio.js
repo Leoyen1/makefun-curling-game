@@ -72,9 +72,25 @@ export function clack(strength) {
   const s = Math.min(1, Math.max(0.08, strength));
   blip(1900 + Math.random() * 500, 0.07, "triangle", 0.25 * s, 900);
   blip(420, 0.1, "sine", 0.3 * s, 180);
+  // A short granite crack on top of the pitched knock.
+  const len = Math.floor(ctx.sampleRate * 0.045);
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "highpass";
+  filter.frequency.value = 1800;
+  const g = ctx.createGain();
+  g.gain.value = 0.16 * s;
+  src.connect(filter).connect(g).connect(master);
+  src.start();
 }
 
-export function sweepSwish() {
+export function sweepSwish(speed = 1) {
   if (!ctx) return;
   const len = ctx.sampleRate * 0.16;
   const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -86,9 +102,9 @@ export function sweepSwish() {
   src.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.value = 2600;
+  filter.frequency.value = 2200 + Math.min(1400, speed * 420);
   const g = ctx.createGain();
-  g.gain.value = 0.12;
+  g.gain.value = 0.07 + Math.min(0.09, speed * 0.025);
   src.connect(filter).connect(g).connect(master);
   src.start();
 }

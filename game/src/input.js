@@ -2,7 +2,7 @@
 // (drag length is power, drag direction is the line); releasing
 // delivers. While a stone slides, holding the mouse or S sweeps.
 // A/D choose the turn, arrows fine-tune, Space delivers, Z zooms
-// to the house, M mutes, R starts a new match.
+// to the house, C restores the auto camera, M mutes, R restarts.
 
 import { CANVAS_H, CANVAS_W, MAX_SPEED, MIN_SPEED } from "./config.js";
 
@@ -51,6 +51,15 @@ export function createInput(canvas, hooks) {
     input.sweeping = false;
   });
 
+  // A cancelled touch must never leave a phantom drag or broom on.
+  canvas.addEventListener("pointercancel", () => {
+    input.dragging = false;
+    input.dragStart = null;
+    input.dragNow = null;
+    input.sweeping = false;
+  });
+  canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
   window.addEventListener("keydown", (event) => {
     hooks.onFirstGesture();
     const key = event.key.toLowerCase();
@@ -58,6 +67,13 @@ export function createInput(canvas, hooks) {
     if (key === "a") hooks.onTurn(1);
     if (key === "d") hooks.onTurn(-1);
     if (key === "z") hooks.onZoom();
+    if (key === "c") hooks.onAutoCamera();
+    if (key === "escape") {
+      input.dragging = false;
+      input.dragStart = null;
+      input.dragNow = null;
+      input.sweeping = false;
+    }
     if (key === "m") hooks.onMute();
     if (key === "r") hooks.onRestart();
     if (key === " " || key === "enter") {
